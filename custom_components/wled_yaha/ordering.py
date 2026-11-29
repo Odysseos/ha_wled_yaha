@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import re
-import unicodedata
-
 from homeassistant.helpers import (
     area_registry as ar,
 )
@@ -15,14 +12,7 @@ from homeassistant.helpers import (
     entity_registry as er,
 )
 
-
-def natural_key(value):
-    value = unicodedata.normalize("NFKC", value).casefold().replace("ё", "е")
-    return tuple(
-        (1, int(part)) if part.isdecimal() else (0, part)
-        for part in re.split(r"(\d+)", value)
-        if part
-    )
+from .generator import garland_sort_key
 
 
 def light_name(entity, device, state, config_entry=None):
@@ -76,14 +66,5 @@ def light_choices(hass):
         label = " · ".join(part for part in (name, room, entity.entity_id) if part)
         label += " · " + light_status(hass, state)
         result.append((name, room, entity.entity_id, label))
-    result.sort(
-        key=lambda item: (
-            not item[1],
-            natural_key(item[1]),
-            item[1],
-            natural_key(item[0]),
-            natural_key(item[2]),
-            item[2],
-        )
-    )
+    result.sort(key=lambda item: garland_sort_key(item[1], item[0], item[2]))
     return [{"value": entity_id, "label": label} for _, _, entity_id, label in result]

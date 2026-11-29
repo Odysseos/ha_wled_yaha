@@ -1,3 +1,9 @@
+# Validation — 0.2.4
+
+- Two regressions reproduced the wrong export order before the fix. The integration test writes YAML from selections saved in the previous order and checks both YAML sections and export reports. The generator test checks explicit room and name overrides.
+- **102 Python tests passed** on Home Assistant 2026.10.4 with the pinned YaHA 1.1.3 handlers. **20 frontend tests passed** with `npm test`.
+- Runtime lint, formatting of changed Python files, shell syntax and ZIP integrity passed. Tests used local fixtures and a temporary export directory.
+
 # Validation — 0.2.3
 
 - The displayed-name regression failed on 0.2.2 when a device name differed from the name in the light state. The room-order regression reproduced the screenshot with the two living-room garlands separated. Both pass with the shared sort order.

@@ -77,7 +77,7 @@ export function fixture() {
   }));
   return {
     revision: "first",
-    version: "0.2.3",
+    version: "0.2.4",
     devices,
     scenes,
     settings: {

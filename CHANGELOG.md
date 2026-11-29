@@ -1,3 +1,8 @@
+# 0.2.4
+
+- Sort `filter.include_entities`, `entity_config`, and the export preview by room, display name and entity ID. Apply the rule when generating YAML, including for selections saved before 0.2.3.
+- Use the same sort key for the picker and export. Sort by the name and room actually written to YAML when export settings override them.
+
 # 0.2.3
 
 - Keep garlands from the same room together. Sort rooms first, then use the displayed light name and entity ID in natural order. Move lights without a room to the end.

@@ -37,6 +37,23 @@ class GenerationTests(unittest.TestCase):
             g.validate_settings(settings),
         )
 
+    def test_export_uses_effective_names_and_rooms_for_sorting(self):
+        ten = device(light="light.ten", name="Гирлянда 2", room="Детская")
+        two = device(light="light.two", name="Гирлянда 10", room="Спальня")
+        kitchen = device(light="light.kitchen", name="А", room="Кухня")
+        payload, reports, _, errors = self.export(
+            snapshots=[kitchen, ten, two],
+            devices={
+                ten.light: {"name": "Гирлянда 10", "room": "Гостиная"},
+                two.light: {"name": "Гирлянда 2", "room": "Гостиная"},
+            },
+        )
+        self.assertFalse(errors)
+        expected = [two.light, ten.light, kitchen.light]
+        self.assertEqual(payload["filter"]["include_entities"], expected)
+        self.assertEqual(list(payload["entity_config"]), expected)
+        self.assertEqual([row["light"] for row in reports], expected)
+
     def test_real_ids_not_alphabetical_select_order(self):
         payload, reports, _, errors = self.export(
             preset_ids={"party": 7, "fantasy": None}

@@ -16,7 +16,7 @@ if [[ ! -d .git ]]; then
 fi
 git add -- custom_components hacs.json README.md CHANGELOG.md LICENSE NOTICE VALIDATION.md tests requirements-dev.txt requirements-yaha-test.txt package.json package-lock.json .github .gitignore publish.sh
 if ! git diff --cached --quiet; then
-    git commit -m 'WLED YaHA 0.2.3: fix garland display order'
+    git commit -m 'WLED YaHA 0.2.4: sort generated YAML by room and name'
 fi
 if gh repo view "$repo" >/dev/null 2>&1; then
     remote_url="$(gh repo view "$repo" --json sshUrl --jq .sshUrl)"

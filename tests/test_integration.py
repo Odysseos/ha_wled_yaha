@@ -463,7 +463,9 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.hass.states.async_set(two.entity_id, "unavailable")
         self.assertEqual(display_order(), expected)
 
-    async def test_editor_and_picker_keep_garlands_in_the_same_room_together(self):
+    async def test_editor_picker_and_yaml_share_room_order_with_saved_old_order(self):
+        import yaml
+
         from custom_components.wled_yaha.editor import snapshot
 
         kitchen = await self.add_garland("Гирлянда", "kitchen_garland", "Кухня")
@@ -498,6 +500,21 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
             ],
             expected,
         )
+        # Existing installations can still have selections saved in the old order.
+        saved_order = (bedroom, living, kids, kitchen, tree, unassigned)
+        records = [
+            {"registry_id": light.id, "entity_id": light.entity_id, "scenes": {}}
+            for light in saved_order
+        ]
+        self.hass.config_entries.async_update_entry(
+            self.entry, options={**self.options, "lights": records}
+        )
+        result = await self.runtime.export()
+        payload = yaml.safe_load((self.path / DEFAULT_OUTPUT).read_text())
+        self.assertEqual(payload["filter"]["include_entities"], expected)
+        self.assertEqual(list(payload["entity_config"]), expected)
+        self.assertEqual([row["light"] for row in result["devices"]], expected)
+        self.assertEqual(config_options(self.entry)["lights"], records)
 
     async def test_reopening_picker_refreshes_status_and_scene_title_does_not_cache_status(
         self,

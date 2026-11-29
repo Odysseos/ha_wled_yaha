@@ -25,6 +25,17 @@ def natural_key(value):
     )
 
 
+def light_name(entity, device, state, config_entry=None):
+    """Use the same name in the light picker, editor and export."""
+    return (
+        entity.name
+        or (device.name_by_user if device else None)
+        or (state.attributes.get("friendly_name") if state else None)
+        or (device.name if device else None)
+        or (config_entry.title if config_entry else entity.entity_id)
+    )
+
+
 def light_status(hass, state):
     """Distinguish an available but switched-off light from a disconnected one."""
     russian = str(getattr(hass.config, "language", "en")).startswith("ru")
@@ -51,14 +62,12 @@ def light_choices(hass):
             continue
         device = devices.async_get(entity.device_id) if entity.device_id else None
         state = hass.states.get(entity.entity_id)
-        name = (
-            entity.name
-            or (state.attributes.get("friendly_name") if state else None)
-            or (getattr(device, "name_by_user", None) if device else None)
-            or getattr(entity, "original_name", None)
-            or (getattr(device, "name", None) if device else None)
-            or entity.entity_id
+        config_entry = (
+            hass.config_entries.async_get_entry(entity.config_entry_id)
+            if entity.config_entry_id
+            else None
         )
+        name = light_name(entity, device, state, config_entry)
         area_id = entity.area_id or (
             getattr(device, "area_id", None) if device else None
         )
@@ -69,9 +78,12 @@ def light_choices(hass):
         result.append((name, room, entity.entity_id, label))
     result.sort(
         key=lambda item: (
-            natural_key(item[0]),
+            not item[1],
             natural_key(item[1]),
+            item[1],
+            natural_key(item[0]),
             natural_key(item[2]),
+            item[2],
         )
     )
     return [{"value": entity_id, "label": label} for _, _, entity_id, label in result]

@@ -12,6 +12,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .generator import ALIASES, DeviceSnapshot
+from .ordering import light_name
 
 
 def collect_snapshots(
@@ -108,13 +109,7 @@ def collect_snapshots(
 
         for light in sorted(selected, key=lambda e: e.entity_id):
             state = hass.states.get(light.entity_id)
-            name = (
-                light.name
-                or (getattr(device, "name_by_user", None) if device else None)
-                or (state.attributes.get("friendly_name") if state else None)
-                or (getattr(device, "name", None) if device else None)
-                or (config_entry.title if config_entry else light.entity_id)
-            )
+            name = light_name(light, device, state, config_entry)
             area_id = light.area_id or (
                 getattr(device, "area_id", None) if device else None
             )

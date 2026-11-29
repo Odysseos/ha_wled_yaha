@@ -1,3 +1,8 @@
+# 0.2.3
+
+- Keep garlands from the same room together. Sort rooms first, then use the displayed light name and entity ID in natural order. Move lights without a room to the end.
+- Use the same name in the picker, editor and export so a custom device name cannot create a mismatch between the displayed list and its sort order.
+
 # 0.2.2
 
 - Register selected offline WLED lights in YaHA discovery, including controllers with no current HA state. Preserve original entity IDs, names, per-device rooms and known registry capabilities.

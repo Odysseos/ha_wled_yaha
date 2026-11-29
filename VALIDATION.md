@@ -1,3 +1,10 @@
+# Validation — 0.2.3
+
+- The displayed-name regression failed on 0.2.2 when a device name differed from the name in the light state. The room-order regression reproduced the screenshot with the two living-room garlands separated. Both pass with the shared sort order.
+- **101 Python tests passed** on Home Assistant 2026.10.4, including the pinned YaHA 1.1.3 handler tests. **20 frontend tests passed** with `npm test`.
+- The desktop and mobile browser scenario passed with local Chromium 134 and Playwright 1.51.1. The Playwright 1.62.1 browser download returned HTTP 403 in this environment.
+- Runtime Python lint, formatting of changed Python files and package integrity passed. The live user installation and remote CI were not exercised.
+
 # Validation — 0.2.2
 
 Performed locally on 2026-11-24 with Python 3.14.10 and Home Assistant 2026.10.4:

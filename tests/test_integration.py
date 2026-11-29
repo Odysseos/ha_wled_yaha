@@ -383,7 +383,7 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
             shown,
         )
 
-    async def test_same_names_sort_by_room_then_entity_id_and_remain_identifiable(self):
+    async def test_same_room_and_name_sort_by_entity_id_and_remain_identifiable(self):
         first = await self.add_garland("Гирлянда", "garland_10", "Спальня")
         second = await self.add_garland("Гирлянда", "garland_2", "Спальня")
         third = await self.add_garland("Гирлянда", "child", "Детская")
@@ -440,6 +440,63 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotEqual(
             next(o["label"] for o in before if o["value"] == first.entity_id),
             next(o["label"] for o in after if o["value"] == first.entity_id),
+        )
+
+    async def test_editor_sorts_by_the_names_it_displays(self):
+        from custom_components.wled_yaha.editor import snapshot
+
+        ten = await self.add_garland("Гирлянда 2", "sort_ten", "Гостиная")
+        two = await self.add_garland("Гирлянда 10", "sort_two", "Гостиная")
+        devices = dr.async_get(self.hass)
+        devices.async_update_device(ten.device_id, name_by_user="Гирлянда 10")
+        devices.async_update_device(two.device_id, name_by_user="Гирлянда 2")
+
+        def display_order():
+            return [
+                (row["entity_id"], row["name"])
+                for row in snapshot(self.hass, self.runtime)["devices"]
+                if row["entity_id"] in {ten.entity_id, two.entity_id}
+            ]
+
+        expected = [(two.entity_id, "Гирлянда 2"), (ten.entity_id, "Гирлянда 10")]
+        self.assertEqual(display_order(), expected)
+        self.hass.states.async_set(two.entity_id, "unavailable")
+        self.assertEqual(display_order(), expected)
+
+    async def test_editor_and_picker_keep_garlands_in_the_same_room_together(self):
+        from custom_components.wled_yaha.editor import snapshot
+
+        kitchen = await self.add_garland("Гирлянда", "kitchen_garland", "Кухня")
+        tree = await self.add_garland(
+            "Гирлянда на ёлке", "living_room_garland_on_new_year_tree", "Гостиная"
+        )
+        kids = await self.add_garland("Гирлянда", "kids_room_garland", "Детская")
+        living = await self.add_garland("Гирлянда", "living_room_garland", "Гостиная")
+        bedroom = await self.add_garland("Гирлянда", "bedroom_garland", "Спальня")
+        unassigned = await self.add_garland("А", "no_room_garland", "Кухня")
+        dr.async_get(self.hass).async_update_device(unassigned.device_id, area_id=None)
+        expected = [
+            e.entity_id for e in (living, tree, kids, kitchen, bedroom, unassigned)
+        ]
+        for light in (kitchen, kids, living, bedroom):
+            state = self.hass.states.get(light.entity_id)
+            self.hass.states.async_set(light.entity_id, "unavailable", state.attributes)
+
+        self.assertEqual(
+            [
+                row["entity_id"]
+                for row in snapshot(self.hass, self.runtime)["devices"]
+                if row["entity_id"] in expected
+            ],
+            expected,
+        )
+        self.assertEqual(
+            [
+                choice["value"]
+                for choice in light_choices(self.hass)
+                if choice["value"] in expected
+            ],
+            expected,
         )
 
     async def test_reopening_picker_refreshes_status_and_scene_title_does_not_cache_status(
@@ -897,7 +954,7 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
         editor.websocket_subscribe(self.hass, connection, {"id": 2})
         await self.hass.async_block_till_done()
         self.assertEqual(
-            connection.send_result.call_args_list[0].args[1]["version"], "0.2.2"
+            connection.send_result.call_args_list[0].args[1]["version"], editor.VERSION
         )
         async_dispatcher_send(self.hass, "wled_yaha_updated")
         await self.hass.async_block_till_done()
